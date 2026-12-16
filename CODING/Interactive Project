@@ -1,0 +1,86 @@
+let bugs = [];
+
+function setup(){
+  createCanvas(710,400);
+  for (let i = 0; i < 50; i++){
+    bugs.push(new Jitter());
+    colorMode(HSB);
+  noStroke();
+  ellipseMode(RADIUS);
+  textSize(36);
+  // creating a canvas with an array of objects that move randomly across the screen
+  }
+}
+
+function draw(){
+  background(50,89,100);
+  for (let i = 0; i < bugs.length; i++){
+    bugs[i].move();
+    bugs[i].display();
+    // displaying the array on the canvas
+  }
+
+  if (circleRadius > 0) {
+    fill(circleColor);
+    circle(circleX, circleY, circleRadius);
+    describeElement('Circle', 'Randomly colored shrinking circle');
+    circleRadius -= .5;
+    //creating the circle clicker element with a circle that shrinks over time
+    //i decided against adding a score for aesthetics
+  }
+}
+
+class Jitter{
+  constructor(){
+    this.x = random(width);
+    this.y = random(height);
+    this.diameter = random(10,30);
+    this.speed = 1;
+    //randomizing the size and speed of the "bugs"
+  }
+
+  move(){
+    this.x += random(-this.speed, this.speed);
+    this.y += random(-this.speed, this.speed);
+    //randomizing the movment 
+  }
+
+  display(){
+    ellipse(this.x, this.y, this.diameter, this.diameter);
+  } //displaying the bugs as ellipses
+}
+let circleX;
+let circleY;
+let circleRadius;
+let circleMaximumRadius;
+let circleColor;
+//creating the variables for the circle clicker element
+
+function startGame(){
+  circleMaximumRadius = min(height / 8, width / 8);
+  resetCircle();
+  //editing the size of the circle to blend in with the bugs
+}
+
+function resetCircle(){
+  circleRadius = circleMaximumRadius;
+  circleX = random(circleRadius, width - circleRadius);
+  circleY = random(circleRadius, height - circleRadius);
+  circleColor = random(360);
+  //randomizing the color and position of the circle
+}
+
+function mousePressed(){
+  if (isLooping() === true){
+    let distanceToCircle = dist(mouseX, mouseY, circleX, circleY);
+    if (distanceToCircle < circleRadius){
+      circleMaximumRadius = max(circleMaximumRadius - 2, 3);
+      resetCircle();
+     
+    } else {
+      startGame();
+      loop();
+      //making the circle shrink when clicked and resetting the game if clicked outside the circle
+    }
+  }
+}
